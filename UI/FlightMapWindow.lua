@@ -109,12 +109,36 @@ end
 
 -----------------------------------------------------------------------------
 -- Disable Mouse Tree
+-- The game's taxi map stays open behind our window, drawn at alpha 0, so none of
+-- it may take the mouse: clicks, hover and the wheel go to what is drawn (our
+-- window, or the world around it). The look and the mouse change together, also
+-- for the first frame after the game's map shows, and pins the map makes later
+-- lose their mouse too (2026-12-03: the mouse follows what is drawn).
 -----------------------------------------------------------------------------
+local function readMouse(f)
+    local click = f.IsMouseClickEnabled and f:IsMouseClickEnabled()
+    local motion = f.IsMouseMotionEnabled and f:IsMouseMotionEnabled()
+    if click == nil or motion == nil then
+        local on = f.IsMouseEnabled and f:IsMouseEnabled() or false
+        click, motion = on, on
+    end
+    return click and true or false, motion and true or false
+end
+
+-- store: { mouse = { [frame] = { click, motion } }, wheel = { [frame] = true } }
 function FlightMapWindow.disableMouseTree(f, store)
-    if f.IsProtected and f:IsProtected() then return end
-    if f.IsMouseEnabled and f:IsMouseEnabled() then
-        store[f] = true
-        f:EnableMouse(false)
+    -- (a protected frame itself is left alone; its children are not protected by it)
+    if not (f.IsProtected and f:IsProtected()) then
+        -- (the first state seen is the one put back; a pin the map turned on again goes off again)
+        local click, motion = readMouse(f)
+        if click or motion then
+            if not store.mouse[f] then store.mouse[f] = { click, motion } end
+            f:EnableMouse(false)
+        end
+        if f.IsMouseWheelEnabled and f:IsMouseWheelEnabled() then
+            store.wheel[f] = true
+            f:EnableMouseWheel(false)
+        end
     end
     if f.GetChildren then
         for _, themeColor in ipairs({ f:GetChildren() }) do
@@ -123,23 +147,39 @@ function FlightMapWindow.disableMouseTree(f, store)
     end
 end
 
+-- alpha 0 and no mouse, kept until restoreDefaultFlightFrames; again: catches what was made since
+function FlightMapWindow.maskDefaultFlightFrame(f)
+    local saved = hidden[f]
+    if not saved then
+        saved = { mouse = {}, wheel = {}, alpha = preAlpha[f] or f:GetAlpha() }
+        preAlpha[f] = nil
+        hidden[f] = saved
+    end
+    f:SetAlpha(0)
+    FlightMapWindow.disableMouseTree(f, saved)
+end
+
 function FlightMapWindow.suppressDefaultFlightFrames()
     for _, displayName in ipairs(BLIZZARD_FRAMES) do
         local f = _G[displayName]
-        if f and f:IsShown() and not hidden[f] then
-            local saved = { mouse = {}, alpha = preAlpha[f] or f:GetAlpha() }
-            preAlpha[f] = nil
-            hidden[f] = saved
-            f:SetAlpha(0)
-            FlightMapWindow.disableMouseTree(f, saved.mouse)
-        end
+        if f and f:IsShown() then FlightMapWindow.maskDefaultFlightFrame(f) end
     end
 end
 
 function FlightMapWindow.restoreDefaultFlightFrames()
     for f, saved in pairs(hidden) do
-        for themeColor in pairs(saved.mouse) do
-            if not (themeColor.IsProtected and themeColor:IsProtected()) then themeColor:EnableMouse(true) end
+        for themeColor, state in pairs(saved.mouse) do
+            if not (themeColor.IsProtected and themeColor:IsProtected()) then
+                if themeColor.SetMouseClickEnabled and themeColor.SetMouseMotionEnabled and type(state) == "table" then
+                    themeColor:SetMouseClickEnabled(state[1])
+                    themeColor:SetMouseMotionEnabled(state[2])
+                else
+                    themeColor:EnableMouse(true)
+                end
+            end
+        end
+        for themeColor in pairs(saved.wheel or {}) do
+            if not (themeColor.IsProtected and themeColor:IsProtected()) then themeColor:EnableMouseWheel(true) end
         end
         f:SetAlpha(saved.alpha)
         hidden[f] = nil
@@ -150,11 +190,20 @@ function FlightMapWindow.restoreDefaultFlightFrames()
     end
 end
 
+-- the game's map just showed: hidden at once, look and mouse together
 function FlightMapWindow.preMaskDefaultFlightFrame(f)
-    if ns.DB and ns.DB.enabled and not hidden[f] then
-        if preAlpha[f] == nil then preAlpha[f] = f:GetAlpha() end
-        f:SetAlpha(0)
-    end
+    if ns.DB and ns.DB.enabled then FlightMapWindow.maskDefaultFlightFrame(f) end
+end
+
+-- pins the game's flight map makes while it is masked lose their mouse as well
+local remaskQueued = false
+function FlightMapWindow.remaskSoon()
+    if remaskQueued or not next(hidden) then return end
+    remaskQueued = true
+    C_Timer.After(0, function()
+        remaskQueued = false
+        for f, saved in pairs(hidden) do FlightMapWindow.disableMouseTree(f, saved) end
+    end)
 end
 
 -----------------------------------------------------------------------------
@@ -2042,6 +2091,10 @@ local function hookPreMask(frameName)
     if f and not preMaskHooked[f] and f.HookScript then
         preMaskHooked[f] = true
         f:HookScript("OnShow", FlightMapWindow.preMaskDefaultFlightFrame)
+        -- (a map canvas makes its pins as it goes)
+        if type(f.AcquirePin) == "function" and hooksecurefunc then
+            hooksecurefunc(f, "AcquirePin", FlightMapWindow.remaskSoon)
+        end
     end
 end
 

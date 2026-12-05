@@ -687,6 +687,9 @@ end
 -- addon code taints the map's pin pools, and the game's pins (quest pins too) are
 -- then blocked in combat (SetPassThroughButtons). Their mouse only changes out of
 -- combat; the original mouse state is kept in our own table, not on the pin.
+-- The look and the mouse change together (2026-12-03: the mouse follows what is
+-- drawn): in combat a pin is only hidden when its mouse is already off, and only
+-- shown again when its mouse was never taken; the rest waits for combat to end.
 local STOCK_PIN = "FlightPointPinTemplate"
 local stockMouse = setmetatable({}, { __mode = "k" })
 function WorldMapPinProvider.applyStockPins()
@@ -695,7 +698,7 @@ function WorldMapPinProvider.applyStockPins()
     local mouseOk = not InCombatLockdown()
     WorldMapPinProvider.stockMousePending = not mouseOk
     for pin in WorldMapFrame:EnumeratePinsByTemplate(STOCK_PIN) do
-        pin:SetAlpha(hide and 0 or 1)
+        if mouseOk or (stockMouse[pin] ~= nil) == hide then pin:SetAlpha(hide and 0 or 1) end
         if mouseOk then
             if hide then
                 if not stockMouse[pin] then
