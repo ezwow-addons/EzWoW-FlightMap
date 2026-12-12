@@ -1,9 +1,7 @@
-# v2.0.33
+# v2.0.34
 
 ### 한국어
-
-- 공유 기록을 EzWoW 채널에서 주고받고, 대량 기록을 여러 프레임에 나눠 처리합니다.
+- 비행 경로 창과 세계 지도 핀, 설정 창의 표시를 다듬었습니다.
 
 ### English
-
-- Shared records now use the EzWoW channel, and large record batches are processed over multiple frames.
+- Refined the flight route window, world map pins and settings panel.
