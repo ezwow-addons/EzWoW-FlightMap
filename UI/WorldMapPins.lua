@@ -341,6 +341,7 @@ function WorldMapPinProvider.constructSmallBtn(parent, width, height, text, onCl
         ns.UIKit:ApplyBackdrop(buttonWidget, 1, 1)
         buttonWidget:SetBackdropColor(STYLE.bgPrimary[1], STYLE.bgPrimary[2], STYLE.bgPrimary[3], 0.96)
         buttonWidget:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Button(buttonWidget) end
     end
     local labelRegion = buttonWidget:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     labelRegion:SetPoint("CENTER")
@@ -465,6 +466,7 @@ function WorldMapPinProvider.buildMapToggle()
         ns.UIKit:ApplyBackdrop(WorldMapFilterPopover)
         WorldMapFilterPopover:SetBackdropColor(STYLE.bgPrimary[1], STYLE.bgPrimary[2], STYLE.bgPrimary[3], 0.96)
         WorldMapFilterPopover:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Window(WorldMapFilterPopover) end
     end
 
     local headerBg = WorldMapFilterPopover:CreateTexture(nil, "BACKGROUND")
@@ -478,6 +480,7 @@ function WorldMapPinProvider.buildMapToggle()
     headerLine:SetPoint("TOPRIGHT", headerBg, "BOTTOMRIGHT", 0, 0)
     headerLine:SetHeight(1)
     headerLine:SetColorTexture(STYLE.accent[1], STYLE.accent[2], STYLE.accent[3], 1)
+    if ns.Skin then ns.Skin.Header(WorldMapFilterPopover, headerLine, headerBg) end
 
     local dismissBtn = WorldMapPinProvider.constructSmallBtn(WorldMapFilterPopover, 20, 20, "X", function() WorldMapFilterPopover:Hide() end)
     dismissBtn:SetPoint("TOPRIGHT", -5, -5)
@@ -495,6 +498,7 @@ function WorldMapPinProvider.buildMapToggle()
     popTitle:SetText("EzWoW - Flight Map")
 
     local presentCheck = CreateFrame("CheckButton", nil, WorldMapFilterPopover, "UICheckButtonTemplate")
+    if ns.Skin then ns.Skin.Check(presentCheck) end
     presentCheck:SetSize(22, 22)
     presentCheck:SetPoint("TOPLEFT", 8, -34)
     local presentLabel = presentCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

@@ -116,7 +116,7 @@ ns.defaults = {
 }
 
 function CoreConfig.resolveFiniteNumber(v)
-    return type(v) == "number" and v == v and abs(v) < math.huge
+    return type(v) == "number" and not (issecretvalue and issecretvalue(v)) and v == v and abs(v) < math.huge
 end
 ns.IsFiniteNumber = CoreConfig.resolveFiniteNumber
 
@@ -280,6 +280,7 @@ function ns.CreateStyledButton(parent, w, h, isAccent, onClick)
     buttonWidget:SetSize(w, h)
     if buttonWidget.SetBackdrop then
         buttonWidget:SetBackdrop(ns.LABEL_BACKDROP)
+        if ns.Skin then ns.Skin.Button(buttonWidget, isAccent and "green") end
     end
     local formatLocalizedLabel = buttonWidget:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     formatLocalizedLabel:SetPoint("CENTER", 0, 0)

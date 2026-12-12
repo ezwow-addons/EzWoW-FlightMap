@@ -18,13 +18,17 @@ local FPS_REACHABLE = ns.FPS_REACHABLE
 local FPS_UNREACHABLE = ns.FPS_UNREACHABLE
 
 function FlightRouteEngine.resolveNodeTypeOf(slot, st)
+    if type(st) ~= "nil" then
+        if not resolveFiniteNumber(st) then return "NONE" end
+        if st == FPS_CURRENT then return "CURRENT" end
+        if st == FPS_REACHABLE then return "REACHABLE" end
+        if st == FPS_UNREACHABLE then return "DISTANT" end
+        return "NONE"
+    end
     if TaxiNodeGetType then
         local resolvedValue = TaxiNodeGetType(slot)
         if resolvedValue then return resolvedValue end
     end
-    if st == FPS_CURRENT then return "CURRENT" end
-    if st == FPS_REACHABLE then return "REACHABLE" end
-    if st == FPS_UNREACHABLE then return "DISTANT" end
     return "NONE"
 end
 
@@ -99,7 +103,9 @@ function FlightRouteEngine.sumDirectedRouteYards(recordEntry, s)
     local grandTotal = 0
     local paths = EzWoWFlightMapRouteDistances or {}
     for _, seg in ipairs(recordEntry.segs) do
-        local alphaVal, buttonWidget = s.bySlot[seg[1]].nodeID, s.bySlot[seg[2]].nodeID
+        local first, last = s.bySlot[seg[1]], s.bySlot[seg[2]]
+        if not first or not last then return end
+        local alphaVal, buttonWidget = first.nodeID, last.nodeID
         local yards = alphaVal and buttonWidget and paths[alphaVal] and paths[alphaVal][buttonWidget]
         if not resolveFiniteNumber(yards) or yards <= 0 then return end
         grandTotal = grandTotal + yards
@@ -127,11 +133,11 @@ function FlightRouteEngine.queryVerifiedFlightFare(recordEntry)
 end
 
 function FlightRouteEngine.resolveNearestFlightNode(list, tx, ty)
-    if not (tx and ty) then return end
+    if not (resolveFiniteNumber(tx) and resolveFiniteNumber(ty)) then return end
     local best, bestD = nil, 0.0005 * 0.0005
     local ambiguous = false
     for _, nodeEntry in ipairs(list) do
-        if nodeEntry.tx then
+        if resolveFiniteNumber(nodeEntry.tx) and resolveFiniteNumber(nodeEntry.ty) then
             local dxVal, dyVal = nodeEntry.tx - tx, nodeEntry.ty - ty
             local dataEntry = dxVal * dxVal + dyVal * dyVal
             if best and abs(dataEntry-bestD) < 1e-10 then ambiguous = true

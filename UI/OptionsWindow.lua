@@ -60,6 +60,7 @@ function SettingsDialog.openDonateDialog()
             windowFrame:SetBackdrop(BACKDROP)
             windowFrame:SetBackdropColor(STYLE.bgPrimary[1], STYLE.bgPrimary[2], STYLE.bgPrimary[3], 0.97)
             windowFrame:SetBackdropBorderColor(STYLE.accent[1], STYLE.accent[2], STYLE.accent[3], 1)
+            if ns.Skin then ns.Skin.Window(windowFrame) end
         end
         local titleStr = windowFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         titleStr:SetPoint("TOP", windowFrame, "TOP", 0, -12)
@@ -82,6 +83,7 @@ function SettingsDialog.openDonateDialog()
             inputBox:SetBackdrop(LABEL_BACKDROP)
             inputBox:SetBackdropColor(0.047, 0.067, 0.086, 0.96)
             inputBox:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+            if ns.Skin then ns.Skin.Input(inputBox) end
         end
         inputBox:SetText(DONATE_URL)
         inputBox:SetScript("OnEditFocusGained", function(self)
@@ -219,6 +221,7 @@ function SettingsDialog.buildSlider(parent, width)
         stateFlag:SetBackdrop(LABEL_BACKDROP)
         stateFlag:SetBackdropColor(0.047, 0.067, 0.086, 0.96)
         stateFlag:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Input(stateFlag) end
     end
     stateFlag:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
     stateFlag:EnableMouse(true)
@@ -247,6 +250,7 @@ function SettingsDialog.assembleSettings(parent, x, y, width)
             headerBar:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y - 4)
             headerBar:SetTextColor(STYLE.accent[1], STYLE.accent[2], STYLE.accent[3])
             headerBar:SetText(L[optionEntry.label])
+            if ns.Skin then ns.Skin.Section(headerBar) end
             headerBar.labelKey = optionEntry.label
             headerPool[#headerPool + 1] = headerBar
             local line = parent:CreateTexture(nil, "ARTWORK")
@@ -280,6 +284,7 @@ function SettingsDialog.assembleSettings(parent, x, y, width)
             y = y - 30
         elseif optionEntry.kind == "check" then
             local checkWidget = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+            if ns.Skin then ns.Skin.Check(checkWidget) end
             checkWidget:SetSize(24, 24)
             checkWidget:SetPoint("TOPLEFT", parent, "TOPLEFT", x - 2, y)
             local extractSafeTooltipText = checkWidget:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -339,6 +344,7 @@ function SettingsDialog.assembleSettings(parent, x, y, width)
                 }
                 for fIdx, fdVal in ipairs(factionDefs) do
                     local fcb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+                    if ns.Skin then ns.Skin.Check(fcb) end
                     fcb:SetSize(22, 22)
                     fcb:SetPoint("TOPLEFT", parent, "TOPLEFT", x + 18 + (fIdx - 1) * 116, y + 2)
                     local ftVal = fcb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -462,6 +468,7 @@ switchSettingsPopup = function()
             settingsPopoverFrame:SetBackdrop(BACKDROP)
             settingsPopoverFrame:SetBackdropColor(STYLE.bgPrimary[1], STYLE.bgPrimary[2], STYLE.bgPrimary[3], 0.97)
             settingsPopoverFrame:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+            if ns.Skin then ns.Skin.Window(settingsPopoverFrame) end
         end
         if UISpecialFrames then tinsert(UISpecialFrames, "EzWoWFlightMapSettings") end
 
@@ -483,6 +490,7 @@ switchSettingsPopup = function()
         accentLine:SetPoint("BOTTOMLEFT", top, "BOTTOMLEFT", 0, 0)
         accentLine:SetPoint("BOTTOMRIGHT", top, "BOTTOMRIGHT", 0, 0)
         accentLine:SetHeight(2)
+        if ns.Skin then ns.Skin.Header(top, accentLine) end
 
         local titleIcon = top:CreateTexture(nil, "ARTWORK")
         titleIcon:SetSize(28, 28)

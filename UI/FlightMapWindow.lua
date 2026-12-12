@@ -494,6 +494,7 @@ local function createFlightMapButton(parent, boxWidth, headerBar, isAccent, onCl
     buttonWidget:SetSize(boxWidth, headerBar)
     if buttonWidget.SetBackdrop then
         buttonWidget:SetBackdrop(LABEL_BACKDROP)
+        if ns.Skin then ns.Skin.Button(buttonWidget, isAccent and "green") end
     end
     local function applyNormalButtonLook()
         if not buttonWidget.SetBackdropColor then return end
@@ -553,6 +554,7 @@ function FlightMapWindow.presentFlightConfirm(node)
         f:SetBackdrop(BACKDROP)
         f:SetBackdropColor(STYLE.bgPrimary[1], STYLE.bgPrimary[2], STYLE.bgPrimary[3], 0.98)
         f:SetBackdropBorderColor(STYLE.accent[1], STYLE.accent[2], STYLE.accent[3], 1)
+        if ns.Skin then ns.Skin.Window(f) end
         f.title=f:CreateFontString(nil,"OVERLAY","GameFontNormal")
         f.title:SetPoint("TOP",f,"TOP",0,-16);f.title:SetText(L.CONFIRM_TITLE)
         f.title:SetTextColor(STYLE.accent[1], STYLE.accent[2], STYLE.accent[3])
@@ -1299,6 +1301,7 @@ paintList = function()
         tabWidget.text:SetText(L["SORT_" .. key:upper()])
         ns.UIKit:FitFontString(tabWidget.text, tabWidget:GetWidth() - 8, 1)
         local active = (key == ns.DB.listSort)
+        if ns.Skin then ns.Skin.Select(tabWidget, active) end
         if tabWidget.SetBackdropColor then
             if active then
                 tabWidget:SetBackdropColor(STYLE.accent[1] * 0.25, STYLE.accent[2] * 0.25, STYLE.accent[3] * 0.25, 0.96)
@@ -1385,6 +1388,7 @@ function FlightMapWindow.buildList()
         anchorTarget:SetBackdrop(LABEL_BACKDROP)
         anchorTarget:SetBackdropColor(STYLE.bgSecondary[1], STYLE.bgSecondary[2], STYLE.bgSecondary[3], 0.94)
         anchorTarget:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 0.85)
+        if ns.Skin then ns.Skin.Card(anchorTarget) end
     end
     anchorTarget:EnableMouseWheel(true)
     anchorTarget:SetScript("OnMouseWheel", function(_, delta)
@@ -1402,6 +1406,7 @@ function FlightMapWindow.buildList()
         search:SetBackdrop(LABEL_BACKDROP)
         search:SetBackdropColor(0.047, 0.067, 0.086, 0.96)
         search:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Input(search) end
     end
     if search.SetMaxLetters then search:SetMaxLetters(40) end
     local hint = search:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -1779,6 +1784,7 @@ function FlightMapWindow.buildUI()
         mainWindowFrame:SetBackdrop(BACKDROP)
         mainWindowFrame:SetBackdropColor(STYLE.bgPrimary[1], STYLE.bgPrimary[2], STYLE.bgPrimary[3], 0.96)
         mainWindowFrame:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Window(mainWindowFrame) end
     end
 
     titleText = mainWindowFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -1804,6 +1810,7 @@ function FlightMapWindow.buildUI()
         gear:SetBackdrop(LABEL_BACKDROP)
         gear:SetBackdropColor(STYLE.bgSecondary[1], STYLE.bgSecondary[2], STYLE.bgSecondary[3], 0.96)
         gear:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Button(gear) end
     end
     local gearIcon = gear:CreateTexture(nil, "ARTWORK")
     gearIcon:SetPoint("TOPLEFT", 3, -3)
@@ -1833,6 +1840,7 @@ function FlightMapWindow.buildUI()
         listBtn:SetBackdrop(LABEL_BACKDROP)
         listBtn:SetBackdropColor(STYLE.bgSecondary[1], STYLE.bgSecondary[2], STYLE.bgSecondary[3], 0.96)
         listBtn:SetBackdropBorderColor(STYLE.border[1], STYLE.border[2], STYLE.border[3], 1)
+        if ns.Skin then ns.Skin.Button(listBtn) end
     end
     local listIcon = listBtn:CreateTexture(nil, "ARTWORK")
     listIcon:SetPoint("TOPLEFT", 3, -3)
